@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ﾁｮﾜﾖ — 毒入りスープ セッションログ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+JP:wght@400;600;900&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Mochiy+Pop+One&family=Yusei+Magic&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ベースカラー：温かみのあるクリーム */
+    --ink: #2d2436;
+    --paper: #fdf6e3;
+    --paper-deep: #f5e8c8;
+    --cream: #fff8e7;
+
+    /* かぼちゃ系（ホバギ） */
+    --pumpkin: #e89b3a;
+    --pumpkin-light: #f5b85c;
+    --pumpkin-deep: #b87726;
+
+    /* 血スープ系 */
+    --blood: #8a2a2a;
+    --blood-deep: #5a1a1a;
+    --blood-soft: #c5505a;
+
+    /* 少女のローブ系（赤紫） */
+    --robe: #a04060;
+    --robe-light: #d4889a;
+    --robe-pale: #e8c5cf;
+
+    /* 礼拝室・化け物系（ダークパープル） */
+    --dark: #2a1838;
+    --dark-deep: #18101f;
+    --witch: #4a2a5c;
+
+    /* スピキパステル */
+    --spiki-pink: #f4c5d4;
+    --spiki-purple: #c5a8d8;
+    --spiki-yellow: #f5e0a0;
+
+    --gold: #b8893a;
+    --shadow: rgba(45, 36, 54, 0.18);
+
+    --scroll: 0;
+    --mood-tint: rgba(0, 0, 0, 0);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Zen Maru Gothic", "Noto Serif JP", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.85;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* 半角カタカナをきれいに表示するためのクラス */
+  .han {
+    font-family: "Yusei Magic", "Zen Maru Gothic", sans-serif;
+  }
+
+  /* ─── グレイン ─── */
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain-shift 8s steps(8) infinite;
+  }
+  @keyframes grain-shift {
+    0%,100% { transform: translate(0,0); }
+    25%     { transform: translate(-2%, 3%); }
+    50%     { transform: translate(3%, -2%); }
+    75%     { transform: translate(-3%, -2%); }
+  }
+
+  .mood-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8000;
+    background: var(--mood-tint);
+    transition: background 1.2s ease;
+    mix-blend-mode: multiply;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    z-index: 9500;
+    background: rgba(184, 137, 58, 0.1);
+  }
+  .progress-bar::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    width: calc(var(--scroll) * 100%);
+    background: linear-gradient(90deg, var(--pumpkin), var(--blood-soft), var(--robe));
+    box-shadow: 0 0 8px var(--pumpkin);
+  }
+
+  /* ─── カスタムカーソル：かぼちゃモチーフ ─── */
+  .cursor-dot, .cursor-ring {
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform;
+  }
+  .cursor-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--pumpkin);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+    box-shadow: 0 0 8px var(--pumpkin);
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--pumpkin);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease, border-color 0.4s ease, opacity 0.4s ease;
+    opacity: 0.7;
+  }
+  body.hover-active .cursor-ring {
+    width: 70px; height: 70px;
+    border-color: var(--robe);
+    opacity: 1;
+  }
+  body.hover-active .cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--robe);
+    box-shadow: 0 0 8px var(--robe);
+  }
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor-dot, .cursor-ring { display: none; }
+  }
+
+  /* ─── 浮遊する「ﾁｮﾜﾖ!」 ─── */
+  .floating-words {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .float-word {
+    position: absolute;
+    font-family: "Yusei Magic", "Zen Maru Gothic", sans-serif;
+    font-weight: 700;
+    color: var(--pumpkin);
+    opacity: 0;
+    animation: float-rise 18s ease-in infinite;
+    white-space: nowrap;
+    text-shadow: 0 2px 8px rgba(232, 155, 58, 0.3);
+  }
+  .float-word:nth-child(1)  { left: 6%;  font-size: 1.1rem; color: var(--pumpkin); animation-delay: 0s;    animation-duration: 20s; }
+  .float-word:nth-child(2)  { left: 18%; font-size: 0.9rem; color: var(--robe);    animation-delay: 3s;    animation-duration: 22s; }
+  .float-word:nth-child(3)  { left: 32%; font-size: 1.3rem; color: var(--pumpkin); animation-delay: 6s;    animation-duration: 18s; }
+  .float-word:nth-child(4)  { left: 48%; font-size: 1rem;   color: var(--blood-soft); animation-delay: 1.5s;  animation-duration: 24s; }
+  .float-word:nth-child(5)  { left: 65%; font-size: 1.2rem; color: var(--pumpkin); animation-delay: 9s;    animation-duration: 19s; }
+  .float-word:nth-child(6)  { left: 78%; font-size: 0.95rem; color: var(--robe);   animation-delay: 4s;    animation-duration: 23s; }
+  .float-word:nth-child(7)  { left: 88%; font-size: 1.1rem; color: var(--pumpkin); animation-delay: 11s;   animation-duration: 20s; }
+  .float-word:nth-child(8)  { left: 12%; font-size: 1rem;   color: var(--blood-soft); animation-delay: 14s; animation-duration: 21s; }
+
+  @keyframes float-rise {
+    0%   { transform: translateY(110vh) rotate(-5deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    50%  { opacity: 0.5; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-15vh) rotate(5deg); opacity: 0; }
+  }
+
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1),
+                transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--delay, 0s);
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  HERO 「ﾁｮﾜﾖ!」                       ║
+     ╚═══════════════════════════════════════╝ */
+  .hero {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(245, 184, 92, 0.35) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(164, 64, 96, 0.25) 0%, transparent 50%),
+      linear-gradient(180deg, #fff5dc 0%, #f5d8a8 100%);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 4rem 2rem;
+    overflow: hidden;
+  }
+
+  /* HERO背景にスピキ達が散らばる */
+  .hero-spikis {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-spiki {
+    position: absolute;
+    opacity: 0.85;
+    filter: drop-shadow(0 4px 12px rgba(45, 36, 54, 0.2));
+    animation: spiki-bob 6s ease-in-out infinite;
+  }
+  .hero-spiki:nth-child(1) { left: 5%;  top: 18%; width: 110px; animation-delay: 0s;   transform: rotate(-8deg); }
+  .hero-spiki:nth-child(2) { right: 7%; top: 22%; width: 120px; animation-delay: 1.5s; transform: rotate(6deg);  }
+  .hero-spiki:nth-child(3) { left: 8%;  bottom: 15%; width: 100px; animation-delay: 3s; transform: rotate(4deg); }
+  .hero-spiki:nth-child(4) { right: 5%; bottom: 12%; width: 130px; animation-delay: 4.5s; transform: rotate(-5deg); }
+  .hero-spiki:nth-child(5) { left: 50%; bottom: 5%;  width: 90px; transform: translateX(-50%) rotate(2deg); animation-delay: 2s; }
+
+  @keyframes spiki-bob {
+    0%, 100% { transform: translate(0, 0) var(--rot, rotate(0)); }
+    50%      { transform: translate(0, -8px) var(--rot, rotate(0)); }
+  }
+  /* CSS変数--rotで各個別の回転を入れたかったが、簡略化して個別指定 */
+
+  .hero-spiki:nth-child(1) { animation: spiki-bob-1 6s ease-in-out infinite; }
+  .hero-spiki:nth-child(2) { animation: spiki-bob-2 7s ease-in-out infinite; }
+  .hero-spiki:nth-child(3) { animation: spiki-bob-3 5.5s ease-in-out infinite; }
+  .hero-spiki:nth-child(4) { animation: spiki-bob-4 6.5s ease-in-out infinite; }
+  .hero-spiki:nth-child(5) { animation: spiki-bob-5 6s ease-in-out infinite; }
+
+  @keyframes spiki-bob-1 { 0%,100%{transform:rotate(-8deg) translateY(0);} 50%{transform:rotate(-8deg) translateY(-10px);} }
+  @keyframes spiki-bob-2 { 0%,100%{transform:rotate(6deg) translateY(0);}  50%{transform:rotate(6deg) translateY(-12px);} }
+  @keyframes spiki-bob-3 { 0%,100%{transform:rotate(4deg) translateY(0);}  50%{transform:rotate(4deg) translateY(-8px);} }
+  @keyframes spiki-bob-4 { 0%,100%{transform:rotate(-5deg) translateY(0);} 50%{transform:rotate(-5deg) translateY(-14px);} }
+  @keyframes spiki-bob-5 { 0%,100%{transform:translateX(-50%) rotate(2deg) translateY(0);} 50%{transform:translateX(-50%) rotate(2deg) translateY(-10px);} }
+
+  /* かぼちゃが浮遊 */
+  .hero-pumpkin {
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    opacity: 0.6;
+    animation: pumpkin-spin 12s linear infinite;
+    filter: drop-shadow(0 4px 16px rgba(232, 155, 58, 0.5));
+  }
+  @keyframes pumpkin-spin {
+    0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+    25%      { transform: translateX(-50%) translateY(-15px) rotate(8deg); }
+    50%      { transform: translateX(-50%) translateY(-25px) rotate(-3deg); }
+    75%      { transform: translateX(-50%) translateY(-15px) rotate(6deg); }
+  }
+
+  .hero-meta {
+    font-family: "Cinzel", serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.5em;
+    color: var(--pumpkin-deep);
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    animation: hero-up 1s ease-out 0.6s forwards;
+  }
+
+  .hero-title {
+    font-family: "Mochiy Pop One", "Yusei Magic", sans-serif;
+    font-weight: 700;
+    font-size: clamp(4rem, 14vw, 11rem);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: var(--blood);
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+    text-shadow:
+      4px 4px 0 var(--pumpkin),
+      8px 8px 30px rgba(184, 64, 96, 0.3);
+  }
+  .hero-title .ch {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(80px) scale(0.5) rotate(-15deg);
+    animation: title-pop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-delay: calc(0.8s + var(--i) * 0.15s);
+  }
+  .hero-title .ch:nth-child(2n) {
+    animation-name: title-pop-alt;
+  }
+  @keyframes title-pop {
+    0%   { opacity: 0; transform: translateY(80px) scale(0.5) rotate(-15deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  @keyframes title-pop-alt {
+    0%   { opacity: 0; transform: translateY(-80px) scale(0.5) rotate(15deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  /* タイトル文字に「！」が一つだけ揺れる */
+  .hero-title .ex {
+    display: inline-block;
+    animation: ex-bounce 1.2s ease-in-out infinite;
+    animation-delay: 3s;
+  }
+  @keyframes ex-bounce {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50%      { transform: translateY(-12px) rotate(-8deg); }
+  }
+
+  .hero-title-sub {
+    font-family: "Noto Serif JP", serif;
+    font-weight: 900;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    margin-top: 1rem;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    animation: hero-up 1s ease-out 2.5s forwards;
+  }
+  .hero-title-sub::before, .hero-title-sub::after {
+    content: "✦";
+    color: var(--pumpkin);
+    margin: 0 0.8em;
+    font-size: 0.7em;
+  }
+
+  .hero-sub {
+    font-family: "Zen Maru Gothic", sans-serif;
+    font-size: clamp(0.95rem, 1.7vw, 1.2rem);
+    color: var(--ink);
+    opacity: 0;
+    margin-top: 2rem;
+    max-width: 580px;
+    position: relative;
+    z-index: 2;
+    animation: hero-up 1.2s ease-out 3s forwards;
+    line-height: 2;
+  }
+  .hero-sub strong {
+    color: var(--blood);
+    font-weight: 700;
+    font-family: "Mochiy Pop One", sans-serif;
+  }
+
+  .hero-info {
+    margin-top: 3rem;
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-info > div {
+    border-top: 2px solid var(--pumpkin);
+    padding-top: 0.6rem;
+    min-width: 120px;
+    opacity: 0;
+    animation: hero-up 0.8s ease-out forwards;
+  }
+  .hero-info > div:nth-child(1) { animation-delay: 3.5s; }
+  .hero-info > div:nth-child(2) { animation-delay: 3.65s; }
+  .hero-info > div:nth-child(3) { animation-delay: 3.8s; }
+  .hero-info > div:nth-child(4) { animation-delay: 3.95s; }
+
+  .hero-info-label {
+    font-family: "Cinzel", serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--pumpkin-deep);
+  }
+  .hero-info-value {
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-top: 0.3rem;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--pumpkin-deep);
+    font-family: "Cinzel", serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    z-index: 2;
+    opacity: 0;
+    animation: hero-up 1s ease-out 4.5s forwards;
+  }
+  .scroll-hint::after {
+    content: "ﾁｮﾜﾖ!";
+    font-family: "Yusei Magic", sans-serif;
+    display: block;
+    margin-top: 0.5rem;
+    animation: scroll-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes scroll-pulse {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50%      { transform: translateY(6px); opacity: 1; }
+  }
+
+  @keyframes hero-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  SECTION COMMON                        ║
+     ╚═══════════════════════════════════════╝ */
+  section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 7rem 2rem;
+    position: relative;
+  }
+
+  .section-num {
+    font-family: "Cinzel", serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.4em;
+    color: var(--pumpkin-deep);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: "Mochiy Pop One", "Noto Serif JP", sans-serif;
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.04em;
+  }
+
+  .section-title-en {
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--robe);
+    margin-bottom: 3rem;
+    opacity: 0.7;
+  }
+
+  .divider {
+    width: 80px;
+    height: 2px;
+    background: var(--pumpkin);
+    margin: 0 0 3rem 0;
+    position: relative;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+  }
+  .is-visible .divider { transform: scaleX(1); }
+  /* 線とドットを離すことで装飾としての句読点感を出す */
+  .divider::before, .divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pumpkin);
+    transform: translateY(-50%);
+  }
+  .divider::before { left: -10px; }
+  .divider::after { right: -10px; }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  あらすじ                              ║
+     ╚═══════════════════════════════════════╝ */
+  .story {
+    background:
+      radial-gradient(ellipse at 90% 10%, rgba(232, 155, 58, 0.08) 0%, transparent 40%),
+      var(--cream);
+  }
+  /* 紙きれ画像を背景にうっすら */
+  .story::before {
+    content: "";
+    position: absolute;
+    top: 8%;
+    right: 5%;
+    width: 200px;
+    height: 200px;
+    background: url('./assets/note_paper.png') center/contain no-repeat;
+    opacity: 0.15;
+    transform: rotate(8deg);
+    pointer-events: none;
+  }
+
+  .story-text {
+    font-family: "Zen Maru Gothic", sans-serif;
+    font-size: 1.05rem;
+    line-height: 2.2;
+    max-width: 760px;
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+  }
+  .story-text p { margin-bottom: 1.5rem; }
+
+  .story-text p:first-of-type::first-letter {
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 3em;
+    float: left;
+    line-height: 0.9;
+    margin: 0.1em 0.15em 0 0;
+    color: var(--pumpkin);
+  }
+
+  .story-text strong {
+    color: var(--blood);
+    font-weight: 700;
+  }
+  .story-text .han {
+    color: var(--blood);
+    font-weight: bold;
+  }
+
+  /* 段落と段落の間に揺らぐ「ﾁｮﾜﾖ」 */
+  .story-text p:not(:last-child)::after {
+    content: "✦   ﾁｮﾜﾖ   ✦";
+    font-family: "Yusei Magic", sans-serif;
+    display: block;
+    text-align: center;
+    color: var(--pumpkin);
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    margin: 1.8rem 0;
+    opacity: 0;
+    transition: opacity 1s ease 0.5s;
+  }
+  .is-visible .story-text p:not(:last-child)::after {
+    opacity: 0.5;
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  タイムライン                          ║
+     ╚═══════════════════════════════════════╝ */
+  .timeline {
+    background:
+      radial-gradient(ellipse at top, rgba(58, 24, 56, 0.6) 0%, transparent 60%),
+      var(--dark);
+    color: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+  /* 蝋燭の光を遠くに */
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 10%;
+    left: 5%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(245, 184, 92, 0.3) 0%, transparent 60%);
+    pointer-events: none;
+    animation: candle-flicker 3s ease-in-out infinite;
+  }
+  .timeline::after {
+    content: "";
+    position: absolute;
+    bottom: 20%;
+    right: 8%;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(184, 40, 60, 0.2) 0%, transparent 60%);
+    pointer-events: none;
+    animation: candle-flicker 4.5s ease-in-out infinite 1s;
+  }
+  @keyframes candle-flicker {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    33%      { opacity: 1;   transform: scale(1.08); }
+    66%      { opacity: 0.75; transform: scale(0.95); }
+  }
+
+  .timeline > * { position: relative; z-index: 1; }
+
+  .timeline .section-title { color: var(--paper); }
+  .timeline .section-title-en { color: var(--pumpkin-light); }
+  .timeline .divider { background: var(--pumpkin-light); }
+  .timeline .divider::before, .timeline .divider::after { background: var(--pumpkin-light); }
+
+  .timeline-track {
+    position: relative;
+    padding-left: 2.5rem;
+    margin-left: 1rem;
+  }
+  .timeline-track::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(180deg,
+      var(--pumpkin) 0%,
+      var(--pumpkin) 25%,
+      var(--blood) 55%,
+      var(--witch) 75%,
+      var(--pumpkin-light) 100%);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1) 0.4s;
+  }
+  .timeline.is-visible .timeline-track::before { transform: scaleY(1); }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 3.5rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 1s ease, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i) * 0.08s);
+  }
+  .timeline-item.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    /* 円(直径14px)の中心を縦軸に揃える: -(padding 2.5rem) - (border 1.5px) - (半径 7px) */
+    left: -2.97rem;
+    top: 0.4rem;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--pumpkin);
+    border: 3px solid var(--dark);
+    box-shadow: 0 0 0 2px var(--pumpkin);
+    transform: scale(0);
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s, background 0.5s, box-shadow 0.5s;
+  }
+  .timeline-item.is-visible::before { transform: scale(1); }
+
+  .timeline-item.blood::before {
+    background: var(--blood);
+    box-shadow: 0 0 0 2px var(--blood-soft), 0 0 18px var(--blood-soft);
+    animation: blood-pulse 2.5s ease-in-out infinite;
+    animation-delay: 1.2s;
+  }
+  @keyframes blood-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--blood-soft), 0 0 14px var(--blood-soft); }
+    50%      { box-shadow: 0 0 0 2px var(--blood-soft), 0 0 30px var(--blood-soft), 0 0 50px rgba(197, 80, 90, 0.5); }
+  }
+  .timeline-item.dark::before {
+    background: var(--witch);
+    box-shadow: 0 0 0 2px var(--robe-light);
+  }
+  .timeline-item.gold::before {
+    background: var(--pumpkin-light);
+    box-shadow: 0 0 0 2px var(--pumpkin-light), 0 0 20px var(--pumpkin);
+    animation: gold-pulse 3s ease-in-out infinite;
+    animation-delay: 1.2s;
+  }
+  @keyframes gold-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--pumpkin-light), 0 0 14px var(--pumpkin); }
+    50%      { box-shadow: 0 0 0 2px var(--pumpkin-light), 0 0 30px var(--pumpkin-light); }
+  }
+
+  .timeline-act {
+    font-family: "Cinzel", serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: var(--pumpkin-light);
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .timeline-tag {
+    font-family: "Yusei Magic", "Zen Maru Gothic", sans-serif;
+    color: var(--pumpkin-light);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+  }
+
+  .timeline-head {
+    font-family: "Mochiy Pop One", "Noto Serif JP", sans-serif;
+    font-size: 1.4rem;
+    color: var(--paper);
+    margin-bottom: 0.7rem;
+  }
+  .timeline-item.blood .timeline-head { color: var(--blood-soft); }
+  .timeline-item.dark .timeline-head { color: var(--robe-pale); }
+  .timeline-item.gold .timeline-head { color: var(--pumpkin-light); }
+
+  .timeline-body {
+    color: rgba(253, 246, 227, 0.85);
+    line-height: 2;
+    max-width: 720px;
+    font-size: 0.95rem;
+  }
+  .timeline-body strong { color: var(--pumpkin-light); }
+
+  .roll {
+    display: inline-block;
+    font-family: "Cinzel", serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    padding: 0.15em 0.6em;
+    border: 1px solid var(--pumpkin);
+    border-radius: 2px;
+    margin: 0 0.2em;
+    color: var(--pumpkin-light);
+    transition: transform 0.2s, background 0.2s, color 0.2s;
+  }
+  .roll:hover { transform: translateY(-2px); background: var(--pumpkin); color: var(--dark); }
+  .roll.fail { color: var(--blood-soft); border-color: var(--blood-soft); }
+  .roll.fail:hover { background: var(--blood); color: var(--paper); }
+  .roll.crit { color: var(--dark); background: var(--pumpkin-light); border-color: var(--pumpkin-light); }
+  .roll.crit:hover { box-shadow: 0 0 14px var(--pumpkin-light); }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  キャラクター・PC                      ║
+     ╚═══════════════════════════════════════╝ */
+  .characters {
+    background: var(--cream);
+    position: relative;
+  }
+  .characters::before {
+    content: "";
+    position: absolute;
+    top: 5%;
+    left: -5%;
+    width: 180px;
+    height: 180px;
+    background: url('./assets/kabocha.png') center/contain no-repeat;
+    opacity: 0.15;
+    transform: rotate(-15deg);
+    pointer-events: none;
+  }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1.8rem;
+  }
+
+  .char-card {
+    background: #fffaef;
+    border: 1px solid var(--paper-deep);
+    border-radius: 14px;
+    padding: 0 1.8rem 2rem;
+    position: relative;
+    box-shadow:
+      0 1px 0 rgba(0,0,0,0.02),
+      0 8px 24px -8px var(--shadow);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.5s,
+                border-color 0.5s;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+  .char-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 48px -14px rgba(45, 36, 54, 0.3);
+    border-color: var(--pumpkin);
+  }
+
+  /* 光沢 */
+  .char-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(245, 184, 92, 0.25), transparent);
+    transition: left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .char-card:hover::before { left: 130%; }
+
+  /* スピキ画像エリア */
+  .char-image-wrap {
+    width: calc(100% + 3.6rem);
+    margin: 0 -1.8rem 1.5rem;
+    height: 220px;
+    background:
+      radial-gradient(ellipse at center, rgba(245, 184, 92, 0.15) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(245, 232, 200, 0.6) 0%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid var(--paper-deep);
+  }
+  .char-image-wrap img {
+    max-width: 75%;
+    max-height: 85%;
+    object-fit: contain;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    filter: drop-shadow(0 6px 14px rgba(45, 36, 54, 0.15));
+  }
+  .char-card:hover .char-image-wrap img {
+    transform: scale(1.08) rotate(-2deg);
+  }
+  /* 対角コーナー罫線（古文書の証書のような軽やかさを出す意図、四隅すべては囲み枠になりすぎる） */
+  .corner-tr, .corner-bl {
+    position: absolute;
+    width: 28px; height: 28px;
+    pointer-events: none;
+    transition: opacity 0.4s, width 0.4s, height 0.4s;
+    opacity: 0.5;
+    z-index: 3;
+  }
+  .corner-tr { top: 10px; right: 10px; border-top: 1.5px solid var(--pumpkin); border-right: 1.5px solid var(--pumpkin); }
+  .corner-bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid var(--pumpkin); border-left: 1.5px solid var(--pumpkin); }
+  .char-card:hover .corner-tr, .char-card:hover .corner-bl {
+    opacity: 1; width: 38px; height: 38px;
+  }
+
+  .char-tag {
+    font-family: "Cinzel", serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--pumpkin-deep);
+    margin-bottom: 0.4rem;
+  }
+
+  .char-name {
+    font-family: "Mochiy Pop One", "Noto Serif JP", sans-serif;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .char-name .han {
+    font-family: "Yusei Magic", sans-serif;
+    color: var(--blood);
+  }
+
+  .char-reading {
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    color: var(--robe);
+    opacity: 0.75;
+    margin-bottom: 1.1rem;
+    font-size: 0.95rem;
+  }
+
+  .char-epithet {
+    display: inline-block;
+    background: var(--pumpkin);
+    color: var(--cream);
+    padding: 0.25em 0.9em;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.2rem;
+    border-radius: 99px;
+    transition: background 0.3s, color 0.3s;
+    font-family: "Zen Maru Gothic", sans-serif;
+    font-weight: 700;
+  }
+  .char-card:hover .char-epithet {
+    background: var(--blood);
+  }
+
+  .char-desc {
+    font-size: 0.93rem;
+    line-height: 1.95;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+  }
+  .char-desc strong { color: var(--blood); font-weight: 700; }
+  .char-desc .han { color: var(--blood); font-weight: bold; font-family: "Yusei Magic", sans-serif; }
+
+  .char-quote {
+    font-family: "Yusei Magic", "Zen Maru Gothic", sans-serif;
+    font-size: 0.92rem;
+    color: var(--blood);
+    border-left: 3px solid var(--pumpkin);
+    padding: 0.4rem 0 0.4rem 0.9rem;
+    line-height: 1.7;
+    background: rgba(245, 184, 92, 0.08);
+    transition: border-color 0.3s, padding-left 0.3s, background 0.3s;
+  }
+  .char-card:hover .char-quote {
+    border-left-color: var(--blood);
+    padding-left: 1.1rem;
+    background: rgba(184, 64, 96, 0.06);
+  }
+
+  .char-stat {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--paper-deep);
+    font-family: "Cinzel", serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--robe);
+  }
+  .char-stat strong {
+    color: var(--pumpkin-deep);
+    font-weight: 700;
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  NPCゾーン                             ║
+     ╚═══════════════════════════════════════╝ */
+  .npc-zone {
+    background: linear-gradient(180deg, var(--cream) 0%, #f5e0e8 100%);
+    position: relative;
+  }
+
+  /* 少女NPCカード - 大きい */
+  .npc-shoujo {
+    max-width: 800px;
+    margin: 0 auto 2rem;
+    background: #fffaef;
+    border: 1px solid var(--robe-pale);
+    border-radius: 14px;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+    position: relative;
+    box-shadow: 0 12px 30px -10px rgba(160, 64, 96, 0.2);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
+  }
+  .npc-shoujo:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -10px rgba(160, 64, 96, 0.35);
+  }
+  @media (max-width: 600px) {
+    .npc-shoujo { grid-template-columns: 1fr; }
+  }
+
+  .shoujo-image-stack {
+    position: relative;
+    aspect-ratio: 3 / 5;
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #fff5f8 0%, var(--robe-pale) 100%);
+  }
+  .shoujo-image-stack img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity 0.6s ease;
+  }
+  /* 笑顔は通常隠れていて、ホバーで切り替わる */
+  .shoujo-image-stack img.smile {
+    opacity: 0;
+  }
+  .npc-shoujo:hover .shoujo-image-stack img.neutral { opacity: 0; }
+  .npc-shoujo:hover .shoujo-image-stack img.smile { opacity: 1; }
+
+  .shoujo-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    text-align: center;
+    font-family: "Cinzel", serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--robe);
+    background: rgba(255, 245, 248, 0.85);
+    padding: 0.4em 0.8em;
+    border-radius: 4px;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .npc-shoujo-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* NPC その他カード（教祖、化け物） */
+  .npc-other-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .npc-other {
+    background: rgba(255, 250, 239, 0.7);
+    border-radius: 10px;
+    border-left: 4px solid var(--witch);
+    padding: 1.8rem;
+    transition: transform 0.4s, box-shadow 0.4s, border-color 0.4s;
+  }
+  .npc-other:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -10px rgba(74, 42, 92, 0.3);
+    border-left-color: var(--blood);
+  }
+  .npc-other .char-epithet {
+    background: var(--witch);
+  }
+  .npc-other:hover .char-epithet { background: var(--blood); }
+
+  /* スピキ亜種（ボーナス）セクション */
+  .spiki-bonus {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px dashed var(--robe-pale);
+  }
+  .spiki-bonus-title {
+    text-align: center;
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 1.5rem;
+    color: var(--robe);
+    margin-bottom: 0.5rem;
+  }
+  .spiki-bonus-sub {
+    text-align: center;
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    color: var(--robe);
+    opacity: 0.7;
+    margin-bottom: 2.5rem;
+  }
+  .spiki-bonus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.4rem;
+  }
+  .spiki-bonus-card {
+    background: rgba(255, 250, 239, 0.6);
+    border-radius: 10px;
+    padding: 1.4rem;
+    text-align: center;
+    transition: transform 0.4s, box-shadow 0.4s;
+    border: 1px solid transparent;
+  }
+  .spiki-bonus-card:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 0 12px 24px -8px var(--shadow);
+    border-color: var(--robe-pale);
+  }
+  .spiki-bonus-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+    margin-bottom: 0.7rem;
+    filter: drop-shadow(0 4px 10px rgba(45, 36, 54, 0.15));
+    transition: transform 0.4s;
+  }
+  .spiki-bonus-card:hover img {
+    transform: scale(1.1) rotate(3deg);
+  }
+  .spiki-bonus-name {
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .spiki-bonus-name .han { font-family: "Yusei Magic", sans-serif; color: var(--blood); }
+  .spiki-bonus-desc {
+    font-size: 0.78rem;
+    color: var(--robe);
+    line-height: 1.6;
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  ﾎﾊﾞｷﾞの真実                          ║
+     ╚═══════════════════════════════════════╝ */
+  .truth {
+    background:
+      radial-gradient(ellipse at center top, rgba(232, 155, 58, 0.15), transparent 70%),
+      linear-gradient(180deg, #2a1838 0%, #18101f 100%);
+    color: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+  /* 背景に魔導書がうっすら */
+  .truth::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: url('./assets/bg_soup3.png') center/contain no-repeat;
+    opacity: 0.08;
+    transform: translateY(-50%) rotate(-8deg);
+    pointer-events: none;
+    animation: book-breathe 12s ease-in-out infinite;
+  }
+  @keyframes book-breathe {
+    0%, 100% { transform: translateY(-50%) rotate(-8deg) scale(1); opacity: 0.06; }
+    50%      { transform: translateY(-50%) rotate(-8deg) scale(1.06); opacity: 0.12; }
+  }
+
+  .truth .section-title { color: var(--paper); }
+  .truth .section-title-en { color: var(--pumpkin-light); opacity: 0.7; }
+  .truth .divider { background: var(--pumpkin-light); }
+  .truth .divider::before, .truth .divider::after { background: var(--pumpkin-light); }
+
+  .truth-block {
+    max-width: 760px;
+    background: rgba(255, 245, 220, 0.05);
+    border: 1px solid rgba(232, 155, 58, 0.3);
+    padding: 2.2rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(2px);
+    position: relative;
+    transition: border-color 0.5s, background 0.5s;
+    border-radius: 4px;
+  }
+  .truth-block:hover {
+    border-color: var(--pumpkin);
+    background: rgba(232, 155, 58, 0.06);
+  }
+  .truth-block::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -0.7em;
+    right: 1.5rem;
+    font-family: "Cinzel", serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--pumpkin-light);
+    background: var(--dark-deep);
+    padding: 0 0.8em;
+  }
+
+  .truth-block h3 {
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 1.2rem;
+    color: var(--pumpkin-light);
+    margin-bottom: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .truth-block p {
+    font-size: 0.95rem;
+    line-height: 2;
+    color: var(--paper);
+    opacity: 0.9;
+    margin-bottom: 0.9rem;
+  }
+  .truth-block p:last-child { margin-bottom: 0; }
+  .truth-block strong { color: var(--pumpkin-light); font-weight: 600; }
+  .truth-block .han { color: var(--pumpkin-light); font-family: "Yusei Magic", sans-serif; }
+
+  .truth-quote {
+    font-family: "Yusei Magic", sans-serif;
+    font-size: 1rem;
+    color: var(--blood-soft);
+    border-left: 3px solid var(--blood);
+    padding-left: 1rem;
+    margin: 1rem 0;
+    line-height: 2;
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  ハイライト                            ║
+     ╚═══════════════════════════════════════╝ */
+  .highlights {
+    background:
+      radial-gradient(ellipse at 10% 90%, rgba(232, 155, 58, 0.1) 0%, transparent 50%),
+      var(--paper-deep);
+    position: relative;
+  }
+
+  .h-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .h-card {
+    background: #fffaef;
+    padding: 1.8rem;
+    position: relative;
+    border-top: 4px solid var(--pumpkin);
+    box-shadow: 0 8px 24px -10px var(--shadow);
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.4s, border-color 0.4s;
+    border-radius: 0 0 8px 8px;
+  }
+  .h-card:hover {
+    transform: translateY(-5px) rotate(-0.4deg);
+    box-shadow: 0 18px 36px -12px var(--shadow);
+    border-top-color: var(--blood);
+  }
+
+  .h-card-icon {
+    font-family: "Mochiy Pop One", sans-serif;
+    font-size: 1.5rem;
+    color: var(--pumpkin);
+    margin-bottom: 0.6rem;
+    transition: transform 0.4s, color 0.4s;
+    display: inline-block;
+  }
+  .h-card:hover .h-card-icon {
+    transform: scale(1.2) rotate(-8deg);
+    color: var(--blood);
+  }
+
+  .h-card-title {
+    font-family: "Mochiy Pop One", "Noto Serif JP", sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.7rem;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .h-card-title .han { color: var(--blood); font-family: "Yusei Magic", sans-serif; }
+
+  .h-card-body {
+    font-size: 0.9rem;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .h-card-body strong { color: var(--blood); }
+  .h-card-body .han { color: var(--blood); font-family: "Yusei Magic", sans-serif; font-weight: bold; }
+
+  .h-card-tag {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-family: "Cinzel", serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: var(--robe);
+  }
+
+  /* ╔═══════════════════════════════════════╗
+     ║  エピローグ                            ║
+     ╚═══════════════════════════════════════╝ */
+  .epilogue {
+    background:
+      radial-gradient(ellipse at center, rgba(245, 184, 92, 0.25) 0%, transparent 60%),
+      linear-gradient(180deg, #fff8e7 0%, #f5d8a8 100%);
+    text-align: center;
+    padding: 8rem 2rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+  /* ﾎﾊﾞｷﾞ畑 */
+  .epilogue::before {
+    content: "🎃";
+    position: absolute;
+    bottom: 15%;
+    left: 12%;
+    font-size: 4rem;
+    opacity: 0.3;
+    transform: rotate(-15deg);
+    animation: pumpkin-wiggle 4s ease-in-out infinite;
+  }
+  .epilogue::after {
+    content: "🎃";
+    position: absolute;
+    bottom: 10%;
+    right: 14%;
+    font-size: 5rem;
+    opacity: 0.3;
+    transform: rotate(8deg);
+    animation: pumpkin-wiggle 4s ease-in-out infinite 1s;
+  }
+  @keyframes pumpkin-wiggle {
+    0%, 100% { transform: rotate(var(--r, -15deg)) translateY(0); }
+    50%      { transform: rotate(calc(var(--r, -15deg) + 5deg)) translateY(-6px); }
+  }
+  .epilogue > * { position: relative; z-index: 1; }
+
+  .epilogue-mark {
+    font-family: "Cinzel", serif;
+    color: var(--pumpkin-deep);
+    letter-spacing: 0.5em;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .epilogue h2 {
+    font-family: "Mochiy Pop One", "Noto Serif JP", sans-serif;
+    font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .epilogue h2 .han { color: var(--blood); font-family: "Yusei Magic", sans-serif; }
+  .epilogue h2 span {
+    display: block;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .epilogue.is-visible h2 span:nth-child(1) { transition-delay: 0.2s; opacity: 1; transform: none; }
+  .epilogue.is-visible h2 span:nth-child(2) { transition-delay: 0.5s; opacity: 1; transform: none; }
+
+  .epilogue p {
+    max-width: 620px;
+    margin: 0 auto 1.2rem;
+    line-height: 2.1;
+    color: var(--ink);
+  }
+  .epilogue p .han { color: var(--blood); font-family: "Yusei Magic", sans-serif; font-weight: bold; }
+
+  /* エピローグに少女＋ジラチが降りてくる演出枠 */
+  .descend {
+    margin: 3rem auto 2rem;
+    position: relative;
+    width: 280px;
+    height: 320px;
+  }
+  .descend img.shoujo {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    opacity: 0;
+    transition: opacity 1.5s ease, transform 2s ease;
+  }
+  .descend img.jirachi {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-30px);
+    width: 110px;
+    opacity: 0;
+    filter: drop-shadow(0 0 24px var(--pumpkin-light));
+    transition: opacity 1.5s ease, transform 2s ease;
+    animation: jirachi-glow 2.5s ease-in-out infinite;
+  }
+  .epilogue.is-visible .descend img.shoujo {
+    opacity: 0.95;
+    transform: translateX(-50%) translateY(-10px);
+    transition-delay: 0.8s;
+  }
+  .epilogue.is-visible .descend img.jirachi {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    transition-delay: 1.2s;
+  }
+  @keyframes jirachi-glow {
+    0%, 100% { filter: drop-shadow(0 0 16px var(--pumpkin-light)); }
+    50%      { filter: drop-shadow(0 0 36px var(--pumpkin-light)) drop-shadow(0 0 60px rgba(245, 224, 160, 0.5)); }
+  }
+
+  .epilogue-end {
+    margin-top: 2rem;
+    font-family: "Yusei Magic", sans-serif;
+    font-size: 1.6rem;
+    color: var(--blood);
+    position: relative;
+    display: inline-block;
+  }
+  .epilogue-end::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--pumpkin);
+    transition: width 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.5s;
+  }
+  .epilogue.is-visible .epilogue-end::after { width: 100%; }
+
+  footer {
+    background: var(--dark);
+    color: var(--pumpkin-light);
+    text-align: center;
+    padding: 2rem;
+    font-family: "Cinzel", serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+  }
+
+  /* レスポンシブ */
+  @media (max-width: 600px) {
+    section { padding: 5rem 1.4rem; }
+    .hero-info { gap: 1.5rem; }
+    .timeline-track { padding-left: 1.8rem; margin-left: 0.5rem; }
+    .timeline-item::before { left: -2.3rem; }
+    .truth-block { padding: 1.6rem 1.2rem; }
+    .hero-spiki { width: 70px !important; }
+    .hero-spiki:nth-child(5) { display: none; }
+    .char-image-wrap { height: 180px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+    [data-reveal] { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="mood-overlay"></div>
+<div class="progress-bar"></div>
+<div class="cursor-ring"></div>
+<div class="cursor-dot"></div>
+
+<!-- 浮遊ﾁｮﾜﾖ -->
+<div class="floating-words">
+  <span class="float-word han">ﾁｮﾜﾖ!</span>
+  <span class="float-word han">ｱｰｳ</span>
+  <span class="float-word han">ｽﾋﾟｷ!</span>
+  <span class="float-word han">ﾎﾊﾞｷﾞ!</span>
+  <span class="float-word han">ﾁｮﾜﾖ!</span>
+  <span class="float-word han">ｱｰｳ!</span>
+  <span class="float-word han">ﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!</span>
+  <span class="float-word han">ﾁｮﾜﾖ!</span>
+</div>
+
+<!-- ━━━ HERO ━━━ -->
+<header class="hero">
+  <div class="hero-spikis">
+    <img class="hero-spiki" src="./assets/spiki_origin.png" alt="">
+    <img class="hero-spiki" src="./assets/spiki_doku.png" alt="">
+    <img class="hero-spiki" src="./assets/spiki_turbo.png" alt="">
+    <img class="hero-spiki" src="./assets/spiki_handspinner.png" alt="">
+    <img class="hero-spiki" src="./assets/spiki_jirachi.png" alt="">
+  </div>
+  <img class="hero-pumpkin" src="./assets/kabocha.png" alt="">
+
+  <div class="hero-meta">CALL OF CTHULHU · スピキ卓</div>
+  <h1 class="hero-title" id="heroTitle"><span class="han">ﾁｮﾜﾖ</span><span class="ex">!</span></h1>
+  <div class="hero-title-sub">毒入りスープ</div>
+  <p class="hero-sub">
+    気づけば<strong>白いローブ</strong>を纏い、コンクリ部屋に5匹のスピキ。<br>
+    机にあるのは<strong>赤い無臭のスープ</strong>、そして2枚の紙きれ。<br>
+    一時間以内に、<strong class="han">ﾎﾊﾞｷﾞ</strong>入りスープを飲め——。
+  </p>
+  <div class="hero-info">
+    <div>
+      <div class="hero-info-label">System</div>
+      <div class="hero-info-value">Call of Cthulhu</div>
+    </div>
+    <div>
+      <div class="hero-info-label">Players</div>
+      <div class="hero-info-value">5匹 + 少女</div>
+    </div>
+    <div>
+      <div class="hero-info-label">Status</div>
+      <div class="hero-info-value">Survived</div>
+    </div>
+    <div>
+      <div class="hero-info-label">Result</div>
+      <div class="hero-info-value">Cleared</div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</header>
+
+<!-- ━━━ あらすじ ━━━ -->
+<section class="story" data-reveal data-mood-color="rgba(0, 0, 0, 0)">
+  <div class="section-num">— I —</div>
+  <h2 class="section-title">あらすじ</h2>
+  <p class="section-title-en">Synopsis</p>
+  <div class="divider"></div>
+
+  <div class="story-text">
+    <p>気がつくと、5匹のスピキ達は四方に扉のある正方形のコンクリ部屋にいた。所持品は無し、纏うは白いローブ。意味の通じる言葉は「<span class="han">ﾁｮﾜﾖ!</span>」「<span class="han">ｱｰｳ</span>」「<span class="han">ｽﾋﾟｷﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!</span>」だけ。教祖（GM）には何も伝わらない。</p>
+
+    <p>机には赤い無臭のスープ、そして2枚の紙切れ。1枚目には脅迫めいた指示——<strong class="han">「一時間以内にかぼちゃ入りスープを飲め。飲むまでは出られない」</strong>。もう1枚は地図。中央スープ部屋を囲む4部屋——北の調理室、南の礼拝室、東の下僕の部屋、西の書物庫。そして紙の裏には不気味な詩句が記されていた。<strong class="han">「暖かい 幽霊の 血の スープ 冷めない 内に ﾁｮﾜﾖ!」</strong></p>
+
+    <p>探索が始まる。書物庫で『スープの夢について』の本と蝋燭。調理室では鍋の中にバラバラの幽霊、銀の食器が<span class="han">ﾎﾊﾞｷﾞ</span>レーダーになると判明。下僕の部屋には拳銃を持った血まみれの少女。そしてターボブースト＋ハンドスピナー超回転の連携技で扉と鍋蓋を弾き飛ばす。墜落寸前のハンドスピナーをターボの逆噴射クリ1が救う。</p>
+
+    <p>礼拝室には毒も効かない化け物——撤退。電球の中に隠された<span class="han">ﾎﾊﾞｷﾞ</span>のペーストは、少女が拳銃で電球を撃ち抜いて回収。スープに<span class="han">ﾎﾊﾞｷﾞ</span>を溶かし込めば、それは<strong>かぼちゃのスープ</strong>になった。だが——「一人犠牲になれば全員助かる」と気づいたジラチが、一気にスープを飲み干す。</p>
+
+    <p>気づけば<span class="han">ﾎﾊﾞｷﾞ</span>畑。スピキ達は自分達が見た夢のような騒動を思い出していた。だが、ジラチがいない。夜、空からゆっくりと——少女が、輝くジラチを抱えて降りてくる。手には、ペーストになったはずの<span class="han">ﾎﾊﾞｷﾞ</span>がそのままで。<strong>ジラチの伝説は本当だったのだ。</strong></p>
+  </div>
+</section>
+
+<!-- ━━━ タイムライン ━━━ -->
+<section class="timeline" data-reveal data-mood-color="rgba(26, 14, 42, 0.25)">
+  <div class="section-num">— II —</div>
+  <h2 class="section-title">あの日の記録</h2>
+  <p class="section-title-en">Voyage Log</p>
+  <div class="divider"></div>
+
+  <div class="timeline-track">
+    <div class="timeline-item" style="--i:0" data-reveal-item>
+      <div class="timeline-act">ACT 01<span class="timeline-tag">ﾁｮﾜﾖ! 開幕</span></div>
+      <div class="timeline-head">スピキ、目覚む</div>
+      <div class="timeline-body">
+        セッション開始30秒、PCたちの第一声がすべて「<span class="han">ﾁｮﾜﾖ!</span>」。教祖は「ではシナリオ、毒入りスープ（？）を始めます」と困惑気味に開幕。SAN値チェック<span class="roll">0/1d3</span>、ターボが<span class="roll fail">SAN -2</span>、続いてそれぞれが「<span class="han">ｽﾋﾟｯｷｰ!</span>（自己紹介）」「<span class="han">ｵﾔｼﾞｰ</span>（事故紹介）」と名乗りを上げる。
+      </div>
+    </div>
+
+    <div class="timeline-item blood" style="--i:1" data-reveal-item>
+      <div class="timeline-act">ACT 02<span class="timeline-tag">芸術スキル</span></div>
+      <div class="timeline-head">これ、毒ｽﾋﾟｷです</div>
+      <div class="timeline-body">
+        毒スピキが芸術技能「<strong class="han">これ、毒ｽﾋﾟｷです</strong>」を発動。<span class="roll">52</span>成功で対象オヤジを毒オヤジ化、1D3ダメージ。卓中「毒親www」。直後、毒スピキも<span class="roll crit">14 スペシャル</span>で連発。教祖「オヤジが喋るの気持ち悪いな、殺していい？」、ターボ「シナリオ本編始まってないのに殺されるの可哀想」。
+      </div>
+    </div>
+
+    <div class="timeline-item" style="--i:2" data-reveal-item>
+      <div class="timeline-act">ACT 03<span class="timeline-tag">中央の部屋</span></div>
+      <div class="timeline-head">血のスープと2枚の紙きれ</div>
+      <div class="timeline-body">
+        机の上の<strong>赤い無臭のスープ</strong>と、椅子の2枚の紙きれ。1枚目に「<strong class="han">一時間以内にかぼちゃ入りスープを飲め</strong>」、もう1枚に5部屋の地図。目星でアイデア成功者だけ、紙裏の詩句「<span class="han">暖かい 幽霊の 血の スープ 冷めない 内に ﾁｮﾜﾖ!</span>」と、スープの正体が<strong>人間の血</strong>であることに気づく。<span class="roll fail">SAN 0/1D4</span>。
+      </div>
+    </div>
+
+    <div class="timeline-item" style="--i:3" data-reveal-item>
+      <div class="timeline-act">ACT 04<span class="timeline-tag">西の書物庫</span></div>
+      <div class="timeline-head">スープの夢について</div>
+      <div class="timeline-body">
+        身長が足りない木製扉。オヤジが錬金術で「<span class="han">ｽﾋﾟｷの扉</span>」を錬成しようとして<span class="roll fail">81失敗</span>、「<span class="han">ｵﾔｼﾞｦｲｼﾞﾒﾇﾝﾃﾞ!</span>」。結局STR14（3体分）で押し開ける。本棚にはスピキ語の書物多数。<span class="roll">図書館 47</span>成功で、湿った真っ黒な本『スープの夢について』を発見。5部屋ぶんのヒントが手に入り、蝋燭も持ち出した。
+      </div>
+    </div>
+
+    <div class="timeline-item" style="--i:4" data-reveal-item>
+      <div class="timeline-act">ACT 05<span class="timeline-tag">北の調理室</span></div>
+      <div class="timeline-head">ターボ × ハンドスピナー 連携</div>
+      <div class="timeline-body">
+        ドアノブのない押し扉。<span class="roll crit">DEX×5 32</span>成功でターボが<strong>ターボブースト</strong>＋<strong class="han">パァンパァン(アフターファイヤー)</strong>。1d100で12を出して扉を弾き飛ばす。「<span class="han">ﾁｮﾜﾖ!</span>」 続いて中の鍋に向けてターボ＋ハンドスピナーが高速回転で蓋を破壊する作戦に移行する。
+      </div>
+    </div>
+
+    <div class="timeline-item blood" style="--i:5" data-reveal-item>
+      <div class="timeline-act">ACT 06<span class="timeline-tag">鍋を開けると</span></div>
+      <div class="timeline-head">バラバラの幽霊</div>
+      <div class="timeline-body">
+        蓋を弾き飛ばすと——<strong>鍋の中はバラバラの幽霊で一杯</strong>。<span class="roll fail">SAN 1/1d6</span>。ハンドスピナーが89失敗で-5、アイデア20成功で1D10運命のロール、<span class="roll fail">1d10 = 1</span>。「気絶あるいは金切り声」「これ墜落かもしれん」「カプコン製スピキ」。空中浮遊中だったハンドスピナーが落下しかける。
+      </div>
+    </div>
+
+    <div class="timeline-item gold" style="--i:6" data-reveal-item>
+      <div class="timeline-act">ACT 07<span class="timeline-tag">逆噴射 CRIT 1</span></div>
+      <div class="timeline-head">クリチケで奇跡の着地</div>
+      <div class="timeline-body">
+        ターボが逆噴射のDEX×5、続けて操縦<span class="roll fail">なんと 1 致命的失敗</span>……ではなく、クリチケを1枚使用して<span class="roll crit">1 → クリティカル成功</span>に変換。「こんなゴミがwwww」と本人。ジラチの隣に<strong>ダメージなしで安全に着地</strong>。さらに目星成功で『調味料は現在在庫切れ』のメモを発見、銀の食器が<strong class="han">ﾎﾊﾞｷﾞ</strong>レーダーになると判明。
+      </div>
+    </div>
+
+    <div class="timeline-item dark" style="--i:7" data-reveal-item>
+      <div class="timeline-act">ACT 08<span class="timeline-tag">東の下僕の部屋</span></div>
+      <div class="timeline-head">少女との出会い</div>
+      <div class="timeline-body">
+        鋼鉄の扉で毒も通じない。毒スピキがSTR×5で押そうとして<span class="roll fail">30失敗</span>、椅子を地道に移動させて開ける。真っ暗な部屋の中で目星成功——<strong>血まみれの白いローブを纏い、拳銃を握る少女</strong>。好奇心旺盛な瞳、APP18。毒スピキが警告し、ジェスチャーで誘い、無事一緒に外へ。
+      </div>
+    </div>
+
+    <div class="timeline-item dark" style="--i:8" data-reveal-item>
+      <div class="timeline-act">ACT 09<span class="timeline-tag">南の礼拝室</span></div>
+      <div class="timeline-head">勝てない化け物</div>
+      <div class="timeline-body">
+        分厚い鉄扉。聞き耳でジラチが<span class="roll crit">4 クリティカル</span>、「化け物のような低さで」異形の声が聞こえる。「<strong>毒で勝てるようなやつ用意するかよ</strong>」とGM。シナリオ本来戦闘するシナリオではなく、ここは触れたら死ぬエリア。撤退判断。ペースト<span class="han">ﾎﾊﾞｷﾞ</span>はターボの皿の上に乗せて運搬中。
+      </div>
+    </div>
+
+    <div class="timeline-item blood" style="--i:9" data-reveal-item>
+      <div class="timeline-act">ACT 10<span class="timeline-tag">電球の中</span></div>
+      <div class="timeline-head">少女、拳銃で電球を撃つ</div>
+      <div class="timeline-body">
+        スープ部屋に戻ると<span class="han">ﾎﾊﾞｷﾞ</span>レーダーが電球に反応。届かない高さの電球を、<strong>少女が持っていた拳銃で叩き割って</strong>取得（クリチケ使用）。中からカボチャをペースト状にしたものが入った小瓶。「ペースト状にされた<span class="han">ﾎﾊﾞｷﾞ</span>」を見て<span class="roll fail">SAN 1d3/1d6</span>、全員ダメージ。
+      </div>
+    </div>
+
+    <div class="timeline-item gold" style="--i:10" data-reveal-item>
+      <div class="timeline-act">ACT 11<span class="timeline-tag">ジラチの自己犠牲</span></div>
+      <div class="timeline-head">毒入りスープの真実</div>
+      <div class="timeline-body">
+        <span class="han">ﾎﾊﾞｷﾞ</span>ペーストをスープに溶かして<strong>かぼちゃのスープ</strong>に。だがアイデアで気づくジラチ——「<strong>毒入りスープってひとり犠牲になれば全員助かる</strong>」。ジラチが一気に飲み干す。ターボが発狂・逃走、オヤジが組み付きで引き止め、ジラチが<span class="roll">精神分析 44</span>成功 ＋ <span class="roll crit">願いを叶える 3 クリティカル</span>。<strong>ペーストになっていた<span class="han">ﾎﾊﾞｷﾞ</span>が復活</strong>。
+      </div>
+    </div>
+
+    <div class="timeline-item gold" style="--i:11" data-reveal-item>
+      <div class="timeline-act">ACT 12<span class="timeline-tag">エンディング</span></div>
+      <div class="timeline-head">ｼﾞﾗﾁの伝説は、本当だった</div>
+      <div class="timeline-body">
+        気づけばスピキ達は<strong class="han">ﾎﾊﾞｷﾞ</strong>畑で目覚めていた。罪悪感だけが残る。だが——ジラチがいない。夜まで探し回ると、空中から<strong>少女が光るジラチを抱えてゆっくり降りてくる</strong>。ジラチが持っているのは、犠牲にしたはずの<span class="han">ﾎﾊﾞｷﾞ</span>そのまま。<strong>ジラチの伝説は本当だったのだ。</strong>SAN +1d10、全員回復してシナリオクリア。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ キャラクター・PC ━━━ -->
+<section class="characters" data-reveal data-mood-color="rgba(0, 0, 0, 0)">
+  <div class="section-num">— III —</div>
+  <h2 class="section-title">登場人物・スピキ達</h2>
+  <p class="section-title-en">The Spiki Crew</p>
+  <div class="divider"></div>
+
+  <div class="char-grid">
+    <div class="char-card" data-reveal style="--delay: 0s">
+      <div class="char-image-wrap">
+        <img src="./assets/spiki_turbo.png" alt="ターボスピキ">
+      </div>
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <div class="char-tag">SPIKI · 01</div>
+      <div class="char-name">ターボスピキ</div>
+      <div class="char-reading">turbo spiki</div>
+      <span class="char-epithet">DEX18 / 環境スピキ</span>
+      <p class="char-desc">DEX18の俊敏スピキ。<strong>ターボブースト</strong>と<strong class="han">パァンパァン(アフターファイヤー)</strong>を使いこなし、扉も鍋蓋も弾き飛ばす。空中浮遊事故で墜落寸前のハンドスピナーを、操縦<span class="han">クリチケ1</span>逆噴射で救出した立役者。最終局面では飲んだスープで発狂し逃走、組み付き＋精神分析で連れ戻された。</p>
+      <p class="char-quote">「<span class="han">ｽﾋﾟｷﾀｰﾎﾞﾌﾞｰｽﾄﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!!</span>」</p>
+      <div class="char-stat">DEX×5 <strong>90</strong> · 操縦 <strong>71</strong> · SAN <strong>46→38→46</strong></div>
+    </div>
+
+    <div class="char-card" data-reveal style="--delay: 0.1s">
+      <div class="char-image-wrap">
+        <img src="./assets/spiki_doku.png" alt="毒スピキ">
+      </div>
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <div class="char-tag">SPIKI · 02</div>
+      <div class="char-name">毒<span class="han">ｽﾋﾟｷ</span></div>
+      <div class="char-reading">doku spiki</div>
+      <span class="char-epithet">芸術 / これ、毒ｽﾋﾟｷです</span>
+      <p class="char-desc">独自スキル「<strong class="han">これ、毒ｽﾋﾟｷです</strong>」で対象を毒スピキ化する芸術家。実害は1D3ダメージ。腐食毒・麻痺毒へ自在に変えたい人だが、教祖から「毒の成分は変えられません」と却下される。下僕の部屋では少女に対しても警告つきで対峙、無事に連れ出した。エンディングでもオヤジに「これ、毒ｽﾋﾟｷです」スペシャルで決めた。</p>
+      <p class="char-quote">「<span class="han">ｱ!ｽﾋﾟｷﾃﾞﾙｼﾞﾊﾞｾﾞﾖ!</span>」</p>
+      <div class="char-stat">芸術 <strong>80</strong> · 目星 <strong>80</strong> · SAN <strong>60→52→62</strong></div>
+    </div>
+
+    <div class="char-card" data-reveal style="--delay: 0.2s">
+      <div class="char-image-wrap">
+        <img src="./assets/spiki_jirachi.png" alt="ジラチ">
+      </div>
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <div class="char-tag">SPIKI · 03</div>
+      <div class="char-name"><span class="han">ｼﾞﾗﾁ</span></div>
+      <div class="char-reading">jirachi</div>
+      <span class="char-epithet">願いを叶える / 1000年寝る</span>
+      <p class="char-desc">製作スキル「<strong class="han">ｽﾋﾟｷの願いを叶える</strong>」を持つ伝説のスピキ。輝ける。人間相手だと成功率半減。願いを叶えすぎると1000年寝る、けど友達は売る、けどいなりは食べる。クライマックスでは「一人犠牲になれば全員助かる」と気付き、スープを一気飲み。精神分析＋願いクリ1で<span class="han">ﾎﾊﾞｷﾞ</span>を復活させた、まごうことなき本セッションの主人公。</p>
+      <p class="char-quote">「<span class="han">ｽﾋﾟｷﾃﾞﾙｼﾞ生ｷﾖｯ!!</span>」</p>
+      <div class="char-stat">願いを叶える <strong>80</strong> · 精神分析 <strong>70</strong> · SAN <strong>70→63→67</strong></div>
+    </div>
+
+    <div class="char-card" data-reveal style="--delay: 0.3s">
+      <div class="char-image-wrap">
+        <img src="./assets/spiki_handspinner.png" alt="ハンドスピナースピキ">
+      </div>
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <div class="char-tag">SPIKI · 04</div>
+      <div class="char-name">スピキ<br><span class="han">(ハンドスピナー)</span></div>
+      <div class="char-reading">handspinner spiki</div>
+      <span class="char-epithet">超回転 / 環境スピキ</span>
+      <p class="char-desc">超回転技能を持つ、文字通り回り続けるスピキ。ターボとの連携で鍋蓋を弾き飛ばすが、SAN-5で<span class="roll fail">1d10 = 1</span>を引いて空中で墜落しかける。「<span class="han">ｳ゛ｳ゛ｳ゛ﾜ゛ｱ゛ｱ゛ｱ゛</span>」が口癖。最終的にターボのクリ1逆噴射で安全着地。SAN80の鋼メンタル組。</p>
+      <p class="char-quote">「<span class="han">ｳ゛ｳ゛ｳ゛ﾜ゛ｱ゛ｱ゛ｱ゛</span>」超回転</p>
+      <div class="char-stat">超回転 <strong>50</strong> · 聞き耳 <strong>25</strong> · SAN <strong>80→68→72</strong></div>
+    </div>
+
+    <div class="char-card" data-reveal style="--delay: 0.4s">
+      <div class="char-image-wrap">
+        <img src="./assets/spiki_paraga.png" alt="オヤジ(パラガスピキ)">
+      </div>
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <div class="char-tag">SPIKI · 05</div>
+      <div class="char-name"><span class="han">ｵﾔｼﾞ</span></div>
+      <div class="char-reading">paraga spiki</div>
+      <span class="char-epithet">錬金術 / フラスコ中の小人</span>
+      <p class="char-desc">パラガス顔合成の錬金術スピキ。設定は「<strong>フラスコ中の小人</strong>」、口癖は「<span class="han">あ～う</span>」でスピキ語からも逸脱気味。<strong class="han">「百歩先にブロリーがいます」</strong>言いくるめ<span class="roll crit">2 クリティカル</span>でGM「は？」を引き出し、教祖から「日本語流暢に話したらペナルティ走るから気をつけてね」と注意される。錬金術80%なのに失敗連発の無能ぶりに、ジラチが「実際パラガスは毒親」と止めを刺した。</p>
+      <p class="char-quote">「ここから百歩先にブロリーがいます。歩いたときに数えたんで間違いないはずです」</p>
+      <div class="char-stat">錬金術 <strong>80</strong> · 言いくるめ <strong>80</strong> · SAN <strong>55→50</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ NPC ━━━ -->
+<section class="characters npc-zone" data-reveal data-mood-color="rgba(160, 64, 96, 0.08)">
+  <div class="section-num">— IV —</div>
+  <h2 class="section-title">登場人物・NPC</h2>
+  <p class="section-title-en">Non-Player Characters</p>
+  <div class="divider"></div>
+
+  <!-- 少女 -->
+  <div class="npc-shoujo" data-reveal>
+    <div class="shoujo-image-stack">
+      <img class="neutral" src="./assets/shoujo_neutral.png" alt="少女(無表情)">
+      <img class="smile" src="./assets/shoujo_smile.png" alt="少女(笑顔)">
+      <div class="shoujo-hint">HOVER</div>
+    </div>
+    <div class="npc-shoujo-body">
+      <div class="char-tag">NPC · GIRL</div>
+      <div class="char-name">少女</div>
+      <div class="char-reading">下僕の部屋の住人</div>
+      <span class="char-epithet">APP18 / 拳銃所持</span>
+      <p class="char-desc">下僕の部屋で発見された、ボロボロの白いローブを纏う少女。ローブは血に塗れ、片手には拳銃。とても好奇心旺盛な瞳で探索者を見つめる。APP18。電球の中の<span class="han">ﾎﾊﾞｷﾞ</span>を拳銃で叩き割って取り出した立役者で、ターボがおでこに突進して泣いたときは頭を撫でて慰めた。ジラチに怯えられてオロオロする一面も。エンディングでは空中から、輝くジラチを抱えて降りてくる。</p>
+      <p class="char-quote">「(こく)」「<span style="font-family: 'Cormorant Garamond', serif;">…？</span>」</p>
+      <div class="char-stat">役割: 案内人 / 拳銃使い · 結末: ジラチを連れて降臨</div>
+    </div>
+  </div>
+
+  <!-- 教祖と化け物 -->
+  <div class="npc-other-grid">
+    <div class="npc-other" data-reveal style="--delay: 0.1s">
+      <div class="char-tag">NPC · GM</div>
+      <div class="char-name">教祖</div>
+      <div class="char-reading">the kyoso</div>
+      <span class="char-epithet">スピキ語 翻訳不能</span>
+      <p class="char-desc">GMにしてシナリオの語り手。「ちなみに教祖の私は全く声が理解できておりません」と冒頭で宣言。スピキ達のカオスに振り回されながらも、「は？」「うーん」「<span class="han">ﾁｮﾜﾖ劇場って感じする</span>」等、的確なツッコミと進行を両立。「日本語流暢に話したらペナルティ走るから気をつけてね」「毒で勝てるようなやつ用意するかよ」が名言。</p>
+      <p class="char-quote" style="margin-top: 1rem;">「<span class="han">ﾕｳｷｱﾙｽﾋﾟｷ！現世へﾁｮﾜﾖ!</span>」</p>
+    </div>
+
+    <div class="npc-other" data-reveal style="--delay: 0.2s">
+      <div class="char-tag">NPC · MONSTER</div>
+      <div class="char-name">礼拝室の番人</div>
+      <div class="char-reading">the keeper</div>
+      <span class="char-epithet">毒も効かず / 接触＝死</span>
+      <p class="char-desc">南の礼拝室にいる、化け物のような低い声の主。神様が眠る部屋を守る番人。毒も効かない、戦って勝てる相手ではない。声を聞いただけで触れたら死ぬと察するレベル。シナリオ的にも「そも戦うシナリオじゃねぇからなあ」と教祖が明言した、撤退一択の存在。「活きのいいものを食べなきゃいなくならない」とのこと。</p>
+      <p class="char-quote" style="margin-top: 1rem;">「<span class="han">ｱｰｳ！</span>」（化け物のような低さで）</p>
+    </div>
+  </div>
+
+  <!-- スピキ亜種 -->
+  <div class="spiki-bonus" data-reveal style="--delay: 0.3s">
+    <div class="spiki-bonus-title">— BONUS —</div>
+    <div class="spiki-bonus-sub">スピキ族 ・ 亜種図鑑</div>
+    <div class="spiki-bonus-grid">
+      <div class="spiki-bonus-card">
+        <img src="./assets/spiki_heli.png" alt="ヘリスピキ">
+        <div class="spiki-bonus-name">ヘリ<span class="han">ｽﾋﾟｷ</span></div>
+      </div>
+      <div class="spiki-bonus-card">
+        <img src="./assets/spiki_origin.png" alt="オリジン">
+        <div class="spiki-bonus-name">オリジン</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ 真相 ━━━ -->
+<section class="truth" data-reveal data-mood-color="rgba(26, 14, 42, 0.25)">
+  <div class="section-num">— V —</div>
+  <h2 class="section-title"><span class="han">ﾎﾊﾞｷﾞ</span> = かぼちゃの真実</h2>
+  <p class="section-title-en">The Secret of the Soup</p>
+  <div class="divider"></div>
+
+  <div class="truth-block" data-label="ROOM CENTER" data-reveal style="--delay: 0s">
+    <h3>中央のスープは、人の血</h3>
+    <p>机にあった赤い無臭のスープ——目星＆アイデアの成功者だけが気づく真実。<strong>それは人間の血で作られたスープ</strong>。鉄錆に似た悪臭が、教えられた瞬間に込み上げてくる。紙の裏に書かれた詩句がそれを示唆していた。</p>
+    <p class="truth-quote">暖かい 幽霊の 血の スープ 冷めない 内に <span class="han">ﾁｮﾜﾖ!</span></p>
+  </div>
+
+  <div class="truth-block" data-label="ROOM WEST" data-reveal style="--delay: 0.15s">
+    <h3>5部屋の真実、書物庫から</h3>
+    <p>『スープの夢について』に記された各部屋のヒント——</p>
+    <p>・<strong>真ん中</strong>：ちゃんとしたスープを飲まないと出られない</p>
+    <p>・<strong>上の部屋</strong>：調味料・食器あり。予備のスープも鍋に</p>
+    <p>・<strong>右の部屋</strong>：とっても<span class="han">ﾁｮﾜﾖ</span>な子が待っている</p>
+    <p>・<strong>左の部屋</strong>：本は持ち出し禁止、ろうそくはOK</p>
+    <p>・<strong>下の部屋</strong>：かみさまが眠っている、番人は活きのいいものを食べなきゃいなくならない</p>
+    <p class="truth-quote">大事な事・・・<strong>踏みにじる覚悟をして飲むように</strong>。</p>
+  </div>
+
+  <div class="truth-block" data-label="LIGHT BULB" data-reveal style="--delay: 0.3s">
+    <h3><span class="han">ﾎﾊﾞｷﾞ</span>は、電球の中に</h3>
+    <p>調理室の銀の食器をかざすと反応するのは、なんと<strong>天井の電球</strong>。中にはかぼちゃをペースト状にしたものが入っていた——<span class="han">ﾎﾊﾞｷﾞ</span>のペースト。少女が手持ちの拳銃で電球を撃ち抜いて回収。だがペースト状にされた<span class="han">ﾎﾊﾞｷﾞ</span>を目撃した時のSANチェックは重かった。</p>
+    <p class="truth-quote">「<span class="han">ﾎﾊﾞｷｦｲｼﾞﾒﾇﾝﾃﾞ…</span>」</p>
+  </div>
+
+  <div class="truth-block" data-label="SACRIFICE" data-reveal style="--delay: 0.45s">
+    <h3>毒入りスープ、ひとり犠牲になれば</h3>
+    <p>かぼちゃのスープが完成しても、罠は残っていた——<strong>飲んだ者から意識が薄れていく</strong>。ジラチがアイデア成功で「<strong class="han">毒入りスープってひとり犠牲になれば全員助かる</strong>」と気付く。一気飲み、ターボ発狂、組み付き、そして——<strong>ジラチによる精神分析＋願いを叶えるのダブル成功</strong>でホバギ復活。</p>
+    <p class="truth-quote">「<span class="han">ﾕｳｷｱﾙｽﾋﾟｷ！現世へﾁｮﾜﾖ!</span>」</p>
+  </div>
+</section>
+
+<!-- ━━━ 名場面 ━━━ -->
+<section class="highlights" data-reveal data-mood-color="rgba(0, 0, 0, 0)">
+  <div class="section-num">— VI —</div>
+  <h2 class="section-title">名場面ピックアップ</h2>
+  <p class="section-title-en">Highlights</p>
+  <div class="divider"></div>
+
+  <div class="h-grid">
+    <div class="h-card" data-reveal style="--delay: 0s">
+      <div class="h-card-icon">I.</div>
+      <div class="h-card-title">百歩先にブロリーがいます</div>
+      <div class="h-card-body">オヤジの言いくるめ<span class="roll crit">2 クリティカル</span>。「歩いたときに数えたんで間違いないはずです」というド級の説得力でGMから「は？」を引き出す。これ以降、教祖から「日本語流暢に話したらペナルティ走るから気をつけてね」と注意される伝説の一幕。</div>
+      <div class="h-card-tag">— オヤジ語</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.08s">
+      <div class="h-card-icon">II.</div>
+      <div class="h-card-title">これ、毒<span class="han">ｽﾋﾟｷ</span>です</div>
+      <div class="h-card-body">毒スピキの芸術スキル発動シーン。対象オヤジを毒オヤジ化→「<strong>毒親</strong>」とジラチが補足、「実際パラガスは毒親」と続く。直後にスペシャル連発、教祖「オヤジが喋るの気持ち悪いな、殺していい？」、ターボ「シナリオ本編始まってないのに殺されるの可哀想」。</div>
+      <div class="h-card-tag">— 開幕殺戮</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.16s">
+      <div class="h-card-icon">III.</div>
+      <div class="h-card-title">五十三万六千三百二十九人と対話済み</div>
+      <div class="h-card-body">ジラチが突然放った「俺の中にいる五十三万六千三百二十九人 全員と対話を終えているってことか」発言。毒スピキ即座に「<strong>対話終えてねぇから</strong>」。これは強い。ジラーチっす、というやつが元ネタとのこと。</div>
+      <div class="h-card-tag">— ジラチ語録</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.24s">
+      <div class="h-card-icon">IV.</div>
+      <div class="h-card-title">ターボ × ハンドスピナー連携</div>
+      <div class="h-card-body">DEX×5＋超回転＋ターボブーストで扉と鍋蓋を弾き飛ばす伝説のコンビ。ジラチが製作（願いを叶える）で押し補助、「<strong>ジェットストリームアタックだ！！！！</strong>」とターボ。教祖「俺、教祖みたいなことしてんな」。</div>
+      <div class="h-card-tag">— 環境スピキ</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.32s">
+      <div class="h-card-icon">V.</div>
+      <div class="h-card-title">墜落、そして逆噴射 CRIT 1</div>
+      <div class="h-card-body">SAN失敗のハンドスピナーが空中浮遊中に1d10 = 1で墜落判定。ターボがDEX×5＋操縦で<span class="roll crit">1 致命的失敗</span>を引くも、クリチケで<strong>クリティカル成功に変換</strong>。「78を20に！！」「天上天下唯我独尊」、ジラチの隣にダメージなしで安全着地。</div>
+      <div class="h-card-tag">— 奇跡の一枚</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.40s">
+      <div class="h-card-icon">VI.</div>
+      <div class="h-card-title">ジラチ、輝く</div>
+      <div class="h-card-body">電球を破壊するにあたって「<strong>ではジラチが輝こう</strong>」とジラチが宣言、製作（願いを叶える）成功でぴかああああ。少女「ぺかー？」、オヤジ「なにしてんだこいつwww」。ライティングの一翼を担うジラチ、ここに極まる。</div>
+      <div class="h-card-tag">— やさいせいかつ</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.48s">
+      <div class="h-card-icon">VII.</div>
+      <div class="h-card-title">少女、拳銃で電球を撃つ</div>
+      <div class="h-card-body">届かない天井の電球。ターボはDEX×5<span class="roll fail">致命的失敗</span>で少女のおでこにタックル、頭を撫でられて泣く。結局<strong>少女が拳銃でガンと叩きつけて電球を破壊</strong>。「電球の残骸が残ってる？」「ファンブル効果ということで」。<span class="han">ﾎﾊﾞｷﾞ</span>ペーストGET。</div>
+      <div class="h-card-tag">— 物理解決</div>
+    </div>
+
+    <div class="h-card" data-reveal style="--delay: 0.56s">
+      <div class="h-card-icon">VIII.</div>
+      <div class="h-card-title">願いを叶える CRIT 1</div>
+      <div class="h-card-body">ターボがスープで発狂逃走→オヤジ組み付きスペシャル→ジラチが精神分析44成功＋「<strong>叶えると併用</strong>」で願いを叶える<span class="roll crit">3 クリティカル</span>。GM「どう処理しろと？？？」。<strong>ペーストになっていた<span class="han">ﾎﾊﾞｷﾞ</span>が復活</strong>、エンディング直行。</div>
+      <div class="h-card-tag">— クリ1の応酬</div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━ エピローグ ━━━ -->
+<section class="epilogue" data-reveal data-mood-color="rgba(245, 184, 92, 0)">
+  <div class="epilogue-mark">— FINIS —</div>
+  <h2>
+    <span><span class="han">ｼﾞﾗﾁ</span>の伝説は、</span>
+    <span>本当だったのだ。</span>
+  </h2>
+
+  <div class="descend">
+    <img class="shoujo" src="./assets/shoujo_smile.png" alt="少女">
+    <img class="jirachi" src="./assets/spiki_jirachi.png" alt="ジラチ">
+  </div>
+
+  <p data-reveal style="--delay: 0.6s">
+    気づけば<span class="han">ﾎﾊﾞｷﾞ</span>畑で目覚めていた5匹のスピキ。<br>
+    都市伝説を話して怖がりながら眠った、ただの夢のような騒動。<br>
+    だが残るのは、ﾎﾊﾞｷﾞを食べてしまった罪悪感。
+  </p>
+  <p data-reveal style="--delay: 0.8s">
+    やがて夜——空からゆっくりと、少女が降りてくる。<br>
+    その腕には、光るジラチ。手には<strong class="han">ﾎﾊﾞｷﾞ</strong>。<br>
+    犠牲にしたはずのそれは、確かにそこにあった。
+  </p>
+  <p style="margin-top: 2.5rem; font-size: 0.95rem; opacity: 0.85; --delay: 1s;" data-reveal>
+    SAN+1d10、全員回復。<br>
+    オヤジは「人体錬成でスピキになるわ」と新たな道へ。<br>
+    騒がしい1日が、こうして幕を閉じる。
+  </p>
+  <div class="epilogue-end">— <span class="han">ﾁｮﾜﾖ!</span> —</div>
+</section>
+
+<footer>
+  CHOWAYO · DOKU-IRI SOUP · CALL OF CTHULHU SESSION LOG
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ヒーロータイトル「ﾁｮﾜﾖ」を文字単位に分割 */
+  const titleEl = document.getElementById('heroTitle');
+  if (titleEl) {
+    // ｢ﾁｮﾜﾖ｣の中の各文字＋「!」を別々にする
+    // 現在の構造: <span class="han">ﾁｮﾜﾖ</span><span class="ex">!</span>
+    const hanSpan = titleEl.querySelector('.han');
+    if (hanSpan) {
+      const text = hanSpan.textContent;
+      hanSpan.textContent = '';
+      [...text].forEach((ch, i) => {
+        const span = document.createElement('span');
+        span.className = 'ch';
+        span.style.setProperty('--i', i);
+        span.textContent = ch;
+        hanSpan.appendChild(span);
+      });
+    }
+  }
+
+  /* カスタムカーソル */
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  let dotX = mouseX, dotY = mouseY;
+  let ringX = mouseX, ringY = mouseY;
+
+  if (!prefersReducedMotion && dot && ring) {
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    }, { passive: true });
+
+    function animateCursor() {
+      dotX += (mouseX - dotX) * 0.85;
+      dotY += (mouseY - dotY) * 0.85;
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      dot.style.transform = `translate(${dotX}px, ${dotY}px) translate(-50%, -50%)`;
+      ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    const hoverTargets = 'a, button, .char-card, .h-card, .truth-block, .timeline-item, .roll, .npc-shoujo, .npc-other, .spiki-bonus-card';
+    document.querySelectorAll(hoverTargets).forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hover-active'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hover-active'));
+    });
+  }
+
+  /* スクロール進行 + シーンティント */
+  const moodOverlay = document.querySelector('.mood-overlay');
+  const moodSections = document.querySelectorAll('[data-mood-color]');
+
+  let lastScroll = -1;
+  function onScroll() {
+    const scrolled = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(scrolled / max, 1) : 0;
+
+    if (Math.abs(scrolled - lastScroll) < 1) return;
+    lastScroll = scrolled;
+
+    document.documentElement.style.setProperty('--scroll', progress);
+
+    const viewCenter = scrolled + window.innerHeight / 2;
+    let activeMood = 'rgba(0, 0, 0, 0)';
+    moodSections.forEach(sec => {
+      const top = sec.offsetTop;
+      const bottom = top + sec.offsetHeight;
+      if (viewCenter >= top && viewCenter < bottom) {
+        activeMood = sec.dataset.moodColor || activeMood;
+      }
+    });
+    if (moodOverlay) moodOverlay.style.background = activeMood;
+  }
+
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      requestAnimationFrame(() => {
+        onScroll();
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  }, { passive: true });
+  onScroll();
+
+  /* IntersectionObserver: reveal */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const itemEls = document.querySelectorAll('[data-reveal-item]');
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => obs.observe(el));
+
+  const itemObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible');
+        itemObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  itemEls.forEach(el => itemObs.observe(el));
+
+  /* キャラカードに軽い3Dティルト */
+  if (!prefersReducedMotion) {
+    const tiltCards = document.querySelectorAll('.char-card');
+    tiltCards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        const rotX = (y - 0.5) * -4;
+        const rotY = (x - 0.5) * 4;
+        card.style.transform = `translateY(-8px) perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
